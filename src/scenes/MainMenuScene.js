@@ -220,8 +220,6 @@ export class MainMenuScene extends Phaser.Scene {
       color: '#ffd147',
     }).setOrigin(0.5));
 
-    const settings = StorageManager.getSettings();
-
     const muteLabel = () => (StorageManager.getSettings().muted ? 'SOUND: MUTED' : 'SOUND: ON');
     const muteBtn = this._createButton(width / 2, height / 2 - 65, 260, 44, muteLabel(), 0x374151, () => {
       const cur = StorageManager.getSettings();
