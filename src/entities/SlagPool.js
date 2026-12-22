@@ -14,6 +14,7 @@ export class SlagPool {
     this.heat = 100; // 100 = molten, 0 = hard crust
     this.isCrusted = false;
     this.selected = false;
+    this.animTime = Math.random() * 10;
 
     this.container = scene.add.container(x, y);
     this.container.setDepth(12);
@@ -68,11 +69,17 @@ export class SlagPool {
   }
 
   update(dt) {
+    this.animTime += dt;
     if (!this.isCrusted) {
       this.heat = Math.max(0, this.heat - this.coolRate * dt);
       if (this.heat <= 0) {
         this.isCrusted = true;
+        this.lavaGraphics.x = 0;
         if (this.onCrustFormed) this.onCrustFormed(this);
+      } else if (this.heat < 25) {
+        this.lavaGraphics.x = Math.sin(this.animTime * 42) * 1.4;
+      } else {
+        this.lavaGraphics.x = 0;
       }
       this._redraw();
     }
@@ -96,12 +103,13 @@ export class SlagPool {
       this.statusLabel.setColor('#ff6b6b');
     } else {
       const pct = this.heat / 100;
+      const pulse = Math.sin(this.animTime * 4) * 0.08;
       const color = pct > 0.45 ? 0xff5400 : 0xb45309;
-      g.fillStyle(color, 0.9);
+      g.fillStyle(color, Math.min(1, 0.88 + pulse));
       g.fillRoundedRect(-24, -24, 48, 48, 12);
-      g.fillStyle(0xffd147, 0.35 + pct * 0.45);
-      g.fillCircle(-6, -4, 8);
-      g.fillCircle(8, 7, 6);
+      g.fillStyle(0xffd147, Phaser.Math.Clamp(0.32 + pct * 0.45 + pulse, 0.1, 1));
+      g.fillCircle(-6, -4, 7.5 + pulse * 10);
+      g.fillCircle(8, 7, 5.5 + pulse * 8);
 
       this.statusLabel.setText(`${Math.round(this.heat)}%`);
       this.statusLabel.setColor(pct > 0.35 ? '#ffd147' : '#fb7185');
