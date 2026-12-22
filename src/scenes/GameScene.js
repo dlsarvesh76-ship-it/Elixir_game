@@ -488,6 +488,7 @@ export class GameScene extends Phaser.Scene {
     }
     if (reversedAny) {
       SoundManager.playBeltReverse();
+      this.cameras.main.shake(140, 0.004);
       this._showBanner('CONVEYOR BELTS REVERSED!', '#f59e0b', 2200);
     }
   }
@@ -513,6 +514,7 @@ export class GameScene extends Phaser.Scene {
 
   _onSlagCrustFormed() {
     SoundManager.playSlagCrust();
+    this.cameras.main.shake(180, 0.006);
     this._showBanner('SLAG CRUST FORMED! Melt it before belts jam!', '#ff6b6b', 2500);
     this._refreshHUD();
 
@@ -858,6 +860,7 @@ export class GameScene extends Phaser.Scene {
     if (this.ended) return;
     this.ended = true;
     SoundManager.playGameOver();
+    this.cameras.main.shake(280, 0.01);
 
     this.time.delayedCall(350, () => {
       this.scene.start('GameOverScene', {
