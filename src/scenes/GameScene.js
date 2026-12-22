@@ -32,6 +32,9 @@ export class GameScene extends Phaser.Scene {
     this.warningCooldown = 0;
     this.ended = false;
     this.carriedItem = null;
+    this.comboStreak = 0;
+    this.comboTimer = 0;
+    this.comboBonusScore = 0;
 
     this.belts = [];
     this.items = [];
@@ -207,10 +210,16 @@ export class GameScene extends Phaser.Scene {
 
     // Elixir Counter
     this.add.image(385, 38, 'elixir_icon').setDepth(41);
-    this.elixirText = this.add.text(408, 26, `0 / ${this.level.targetElixirs}`, {
+    this.elixirText = this.add.text(408, 22, `0 / ${this.level.targetElixirs}`, {
       fontSize: '20px',
       fontStyle: 'bold',
       color: '#34d399',
+    }).setDepth(41);
+
+    this.streakText = this.add.text(408, 48, '', {
+      fontSize: '11px',
+      fontStyle: 'bold',
+      color: '#ffd147',
     }).setDepth(41);
 
     // Timer
@@ -516,10 +525,22 @@ export class GameScene extends Phaser.Scene {
   _deliverToFlask(item, flask) {
     item.destroy();
     this.elixirsProduced++;
+    if (this.comboTimer > 0) {
+      this.comboStreak++;
+    } else {
+      this.comboStreak = 1;
+    }
+    this.comboTimer = 8.0;
+
+    const bonus = this.comboStreak >= 2 ? (this.comboStreak - 1) * 50 : 0;
+    this.comboBonusScore += bonus;
     SoundManager.playElixir();
 
     this._spawnSteam(flask.x, flask.y - 20, flask.hexColor);
-    this._showFloatingText(flask.x, flask.y - 72, '+1 PURE ELIXIR!', '#34d399');
+    const label = this.comboStreak >= 2
+      ? `+1 ELIXIR! x${this.comboStreak} (+${bonus})`
+      : '+1 PURE ELIXIR!';
+    this._showFloatingText(flask.x, flask.y - 72, label, this.comboStreak >= 2 ? '#ffd147' : '#34d399');
 
     if (this.level.heatPerDrop > 0) {
       flask.addHeat(this.level.heatPerDrop);
@@ -554,7 +575,14 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    // 2. Player movement
+    // 2. Player movement & combo decay
+    if (this.comboTimer > 0) {
+      this.comboTimer = Math.max(0, this.comboTimer - dt);
+      if (this.comboTimer === 0 && this.comboStreak > 0) {
+        this.comboStreak = 0;
+        this._refreshHUD();
+      }
+    }
     this._updatePlayer(dt);
 
     // 3. Spawn vapor orbs
@@ -760,6 +788,9 @@ export class GameScene extends Phaser.Scene {
 
   _refreshHUD() {
     this.elixirText.setText(`${this.elixirsProduced} / ${this.level.targetElixirs}`);
+    if (this.streakText) {
+      this.streakText.setText(this.comboStreak >= 2 ? `STREAK x${this.comboStreak}!` : '');
+    }
 
     if (this.level.enableReversal) {
       const rem = 3 - (this.activationCount % 3);
@@ -802,12 +833,12 @@ export class GameScene extends Phaser.Scene {
     const timeBonus = Math.round(this.timeRemaining * 15);
     const avgTemp = this.flasks.reduce((acc, f) => acc + f.temperature, 0) / Math.max(1, this.flasks.length);
     const thermalBonus = Math.round((100 - avgTemp) * 5);
-    const score = this.elixirsProduced * 150 + timeBonus + thermalBonus;
+    const score = this.elixirsProduced * 150 + timeBonus + thermalBonus + this.comboBonusScore;
 
     const ratio = this.timeRemaining / this.level.timeLimit;
     const stars = ratio >= 0.4 ? 3 : ratio >= 0.18 ? 2 : 1;
 
-    StorageManager.recordLevelWin(this.levelId, score, stars);
+    const { isNewBest } = StorageManager.recordLevelWin(this.levelId, score, stars);
     SoundManager.playLevelComplete();
 
     this.time.delayedCall(350, () => {
@@ -818,6 +849,7 @@ export class GameScene extends Phaser.Scene {
         timeLeft: this.timeRemaining,
         score,
         stars,
+        isNewBest,
       });
     });
   }
