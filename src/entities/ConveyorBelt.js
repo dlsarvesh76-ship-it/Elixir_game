@@ -44,6 +44,26 @@ export class ConveyorBelt {
     // Inner belt track
     g.fillStyle(0x2d2c36, 1);
     g.fillRoundedRect(this.startX + 8, top + 5, this.width - 16, h - 10, 5);
+
+    // Metallic end-cap rollers
+    g.fillStyle(0x52505e, 1);
+    g.fillRoundedRect(this.startX + 6, top + 3, 8, h - 6, 3);
+    g.fillRoundedRect(this.endX - 14, top + 3, 8, h - 6, 3);
+    g.fillStyle(0x9ca3af, 0.7);
+    g.fillCircle(this.startX + 10, this.y, 2);
+    g.fillCircle(this.endX - 10, this.y, 2);
+
+    // Small reversible indicator badge on top border
+    if (this.reversible) {
+      const badge = this.scene.add.text(this.startX + this.width / 2, top - 2, '⇄ REV', {
+        fontSize: '9px',
+        fontStyle: 'bold',
+        color: '#fbbf24',
+        backgroundColor: '#1b1a1e',
+        padding: { x: 4, y: 1 },
+      }).setOrigin(0.5);
+      this.container.add(badge);
+    }
   }
 
   reverse() {
