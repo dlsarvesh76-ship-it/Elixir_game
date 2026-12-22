@@ -198,7 +198,7 @@ export class MainMenuScene extends Phaser.Scene {
     c.add(closeBtn);
   }
 
-  _showSettings() {
+  _showSettings(confirmReset = false) {
     this._clearOverlay();
     const { width, height } = this.scale;
     const c = this.add.container(0, 0).setDepth(50);
@@ -209,28 +209,38 @@ export class MainMenuScene extends Phaser.Scene {
 
     const panel = this.add.graphics();
     panel.fillStyle(0x1f1e26, 1);
-    panel.fillRoundedRect(width / 2 - 240, height / 2 - 175, 480, 350, 16);
+    panel.fillRoundedRect(width / 2 - 240, height / 2 - 205, 480, 410, 16);
     panel.lineStyle(3, 0xd49b35, 1);
-    panel.strokeRoundedRect(width / 2 - 240, height / 2 - 175, 480, 350, 16);
+    panel.strokeRoundedRect(width / 2 - 240, height / 2 - 205, 480, 410, 16);
     c.add(panel);
 
-    c.add(this.add.text(width / 2, height / 2 - 140, 'SETTINGS', {
+    c.add(this.add.text(width / 2, height / 2 - 170, 'SETTINGS', {
       fontSize: '24px',
       fontStyle: 'bold',
       color: '#ffd147',
     }).setOrigin(0.5));
 
     const muteLabel = () => (StorageManager.getSettings().muted ? 'SOUND: MUTED' : 'SOUND: ON');
-    const muteBtn = this._createButton(width / 2, height / 2 - 65, 260, 44, muteLabel(), 0x374151, () => {
-      const cur = StorageManager.getSettings();
-      StorageManager.updateSettings({ muted: !cur.muted });
+    const muteBtn = this._createButton(width / 2, height / 2 - 105, 280, 44, muteLabel(), 0x374151, () => {
+      StorageManager.toggleMute();
       SoundManager.playClick();
       this._showSettings();
     });
     c.add(muteBtn);
 
+    const volPct = Math.round((StorageManager.getSettings().sfxVolume ?? 0.7) * 100);
+    const volBtn = this._createButton(width / 2, height / 2 - 48, 280, 44, `SFX VOLUME: ${volPct}%`, 0x374151, () => {
+      const steps = [0.25, 0.5, 0.75, 1.0];
+      const cur = StorageManager.getSettings().sfxVolume ?? 0.7;
+      const next = steps.find((v) => v > cur + 0.01) ?? steps[0];
+      StorageManager.setSfxVolume(next);
+      SoundManager.playClick();
+      this._showSettings();
+    });
+    c.add(volBtn);
+
     const touchLabel = () => `TOUCH CONTROLS: ${StorageManager.getSettings().touchControls.toUpperCase()}`;
-    const touchBtn = this._createButton(width / 2, height / 2 - 5, 260, 44, touchLabel(), 0x374151, () => {
+    const touchBtn = this._createButton(width / 2, height / 2 + 9, 280, 44, touchLabel(), 0x374151, () => {
       const modes = ['auto', 'on', 'off'];
       const cur = StorageManager.getSettings().touchControls;
       const next = modes[(modes.indexOf(cur) + 1) % modes.length];
@@ -240,14 +250,21 @@ export class MainMenuScene extends Phaser.Scene {
     });
     c.add(touchBtn);
 
-    const resetBtn = this._createButton(width / 2, height / 2 + 55, 260, 44, 'RESET PROGRESS', 0x991b1b, () => {
+    const resetLabel = confirmReset ? 'CONFIRM RESET?' : 'RESET PROGRESS';
+    const resetColor = confirmReset ? 0xdc2626 : 0x991b1b;
+    const resetBtn = this._createButton(width / 2, height / 2 + 72, 280, 44, resetLabel, resetColor, () => {
+      if (!confirmReset) {
+        SoundManager.playWarning();
+        this._showSettings(true);
+        return;
+      }
       StorageManager.resetProgress();
       SoundManager.playError();
-      this._showSettings();
+      this._showSettings(false);
     });
     c.add(resetBtn);
 
-    const closeBtn = this._createButton(width / 2, height / 2 + 125, 160, 40, 'BACK', 0x4b5563, () => {
+    const closeBtn = this._createButton(width / 2, height / 2 + 148, 160, 40, 'BACK', 0x4b5563, () => {
       SoundManager.playClick();
       this._clearOverlay();
     });
