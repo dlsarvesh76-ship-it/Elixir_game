@@ -541,6 +541,13 @@ export class GameScene extends Phaser.Scene {
     this.timerText.setText(this._formatTime(this.timeRemaining));
     if (this.timeRemaining <= 15) {
       this.timerText.setColor('#ff6b6b');
+      const pulse = 1 + Math.sin(time * 0.012) * 0.08;
+      this.timerText.setScale(pulse);
+    } else if (this.timeRemaining <= 30) {
+      this.timerText.setColor('#fbbf24');
+      this.timerText.setScale(1);
+    } else {
+      this.timerText.setScale(1);
     }
     if (this.timeRemaining <= 0) {
       this._handleGameOver('Time Expired! Production quota not met.');
@@ -757,15 +764,20 @@ export class GameScene extends Phaser.Scene {
     if (this.level.enableReversal) {
       const rem = 3 - (this.activationCount % 3);
       this.reversalText.setText(`Belt Reversal: in ${rem} act.`);
+      this.reversalText.setColor(rem === 1 ? '#fb7185' : '#f59e0b');
     } else {
       this.reversalText.setText('Belt Reversal: OFF');
+      this.reversalText.setColor('#64748b');
     }
 
     if (this.level.enableSlag) {
       const crusts = this.slagPools.filter((p) => p.isCrusted).length;
-      this.crustText.setText(`Slag Crusts: ${crusts} / ${this.level.maxCrusts}`);
+      const maxC = this.level.maxCrusts ?? 2;
+      this.crustText.setText(`Slag Crusts: ${crusts} / ${maxC}`);
+      this.crustText.setColor(crusts >= maxC ? '#ff6b6b' : crusts > 0 ? '#fbbf24' : '#94a3b8');
     } else {
       this.crustText.setText('Slag Crusts: OFF');
+      this.crustText.setColor('#64748b');
     }
   }
 
