@@ -596,8 +596,11 @@ export class GameScene extends Phaser.Scene {
     this.player.x = Phaser.Math.Clamp(this.player.x + vx * speed * dt, minX, maxX);
     this.player.y = Phaser.Math.Clamp(this.player.y + vy * speed * dt, minY, maxY);
 
+    this.playerCarryRing.clear();
     if (this.carriedItem && !this.carriedItem.destroyed) {
       this.carriedItem.setPosition(this.player.x, this.player.y - 34);
+      this.playerCarryRing.lineStyle(3, this.carriedItem.hexColor, 0.75);
+      this.playerCarryRing.strokeCircle(this.player.x, this.player.y + 10, 22);
     }
   }
 
