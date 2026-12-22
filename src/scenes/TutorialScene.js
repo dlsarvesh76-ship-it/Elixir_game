@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SoundManager } from '../utils/SoundManager.js';
+import { createUIButton } from '../utils/UIButton.js';
 
 export class TutorialScene extends Phaser.Scene {
   constructor() {
@@ -70,36 +71,25 @@ export class TutorialScene extends Phaser.Scene {
       });
     });
 
-    this.add.text(width / 2, 474, 'CONTROLS: WASD / Arrows = Move   |   E = Pick Up / Drop / Melt   |   SPACE = Activate   |   C = Cool   |   ESC = Pause', {
-      fontSize: '13px',
+    this.add.text(width / 2, 474, 'WASD/Arrows = Move  |  E = Interact/Melt  |  SPACE = Activate  |  C = Cool  |  R = Restart  |  M = Mute  |  ESC = Pause', {
+      fontSize: '11px',
       fontStyle: 'bold',
       color: '#38bdf8',
     }).setOrigin(0.5);
 
-    this._btn(width / 2 - 120, 524, 200, 44, 'START LEVEL 1', 0xd97706, () => {
+    createUIButton(this, width / 2 - 120, 524, 200, 44, 'START LEVEL 1', 0xd97706, () => {
       SoundManager.playActivate();
       this.scene.start('GameScene', { levelId: 1 });
     });
 
-    this._btn(width / 2 + 120, 524, 180, 44, 'MAIN MENU', 0x4b5563, () => {
+    createUIButton(this, width / 2 + 120, 524, 180, 44, 'MAIN MENU [ESC]', 0x4b5563, () => {
       SoundManager.playClick();
       this.scene.start('MainMenuScene');
     });
-  }
 
-  _btn(x, y, w, h, label, color, cb) {
-    const g = this.add.graphics();
-    g.fillStyle(color, 1);
-    g.fillRoundedRect(x - w / 2, y - h / 2, w, h, 10);
-    g.lineStyle(2, 0xd49b35, 1);
-    g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 10);
-
-    this.add.text(x, y, label, {
-      fontSize: '16px',
-      fontStyle: 'bold',
-      color: '#ffffff',
-    }).setOrigin(0.5);
-
-    this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true }).on('pointerdown', cb);
+    this.input.keyboard.once('keydown-ESC', () => {
+      SoundManager.playClick();
+      this.scene.start('MainMenuScene');
+    });
   }
 }
