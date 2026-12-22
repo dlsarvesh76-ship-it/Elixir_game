@@ -275,12 +275,28 @@ export class GameScene extends Phaser.Scene {
       space: Phaser.Input.Keyboard.KeyCodes.SPACE,
       c: Phaser.Input.Keyboard.KeyCodes.C,
       esc: Phaser.Input.Keyboard.KeyCodes.ESC,
+      m: Phaser.Input.Keyboard.KeyCodes.M,
+      r: Phaser.Input.Keyboard.KeyCodes.R,
     });
 
     this.keys.e.on('down', () => this._handleInteractKey());
     this.keys.space.on('down', () => this._handleActivateKey());
     this.keys.c.on('down', () => this._handleCoolKey());
     this.keys.esc.on('down', () => this._pauseGame());
+    this.keys.m.on('down', () => this._toggleMute());
+    this.keys.r.on('down', () => this._quickRestart());
+  }
+
+  _toggleMute() {
+    const next = StorageManager.toggleMute();
+    if (!next.muted) SoundManager.playClick();
+    this._showBanner(next.muted ? 'SOUND MUTED [M]' : 'SOUND ON [M]', next.muted ? '#fb7185' : '#34d399', 1500);
+  }
+
+  _quickRestart() {
+    if (this.ended) return;
+    SoundManager.playClick();
+    this.scene.restart({ levelId: this.levelId });
   }
 
   _setupTouchControls(width, height) {
