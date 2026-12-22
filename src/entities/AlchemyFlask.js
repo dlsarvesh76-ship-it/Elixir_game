@@ -23,6 +23,7 @@ export class AlchemyFlask {
     this.container.setDepth(22);
 
     this.selectionRing = scene.add.graphics();
+    this.warningRing = scene.add.graphics();
     this.liquidGraphics = scene.add.graphics();
     this.shell = scene.add.image(0, 0, 'flask_shell');
 
@@ -59,6 +60,7 @@ export class AlchemyFlask {
 
     this.container.add([
       this.selectionRing,
+      this.warningRing,
       this.liquidGraphics,
       this.shell,
       this.tempBg,
@@ -69,6 +71,7 @@ export class AlchemyFlask {
 
     this._drawTempBar();
     this._drawLiquid();
+    this._drawWarningRing();
   }
 
   setSelected(val) {
@@ -131,6 +134,16 @@ export class AlchemyFlask {
 
     this._drawTempBar();
     this._drawLiquid();
+    this._drawWarningRing();
+  }
+
+  _drawWarningRing() {
+    this.warningRing.clear();
+    if (this.temperature >= 75) {
+      const pulse = 0.45 + Math.sin(this.scene.time.now * 0.015) * 0.45;
+      this.warningRing.lineStyle(3, 0xe63946, pulse);
+      this.warningRing.strokeCircle(0, 3, 29);
+    }
   }
 
   _drawLiquid() {
