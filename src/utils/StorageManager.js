@@ -91,6 +91,16 @@ export class StorageManager {
     return data.settings;
   }
 
+  static setSfxVolume(volume) {
+    const clamped = Math.max(0, Math.min(1, Number(volume) || 0));
+    return this.updateSettings({ sfxVolume: Math.round(clamped * 100) / 100 });
+  }
+
+  static toggleMute() {
+    const cur = this.getSettings();
+    return this.updateSettings({ muted: !cur.muted });
+  }
+
   static resetProgress() {
     const data = this.load();
     const fresh = structuredClone(DEFAULT_SAVE);
