@@ -350,7 +350,19 @@ export class GameScene extends Phaser.Scene {
         return;
       }
 
-      // Drop on nearest belt
+      // Drop on nearest belt and align laneRow
+      const dropBelt = this.belts
+        .filter((b) => b.containsX(this.player.x))
+        .sort((a, b) => Math.abs(a.y - this.player.y) - Math.abs(b.y - this.player.y))[0];
+      if (dropBelt && Math.abs(dropBelt.y - this.player.y) <= TILE_SIZE * 1.1) {
+        this.carriedItem.laneRow = dropBelt.row;
+        this.carriedItem.setPosition(
+          Phaser.Math.Clamp(this.player.x, dropBelt.startX + 28, dropBelt.endX - 28),
+          dropBelt.y
+        );
+      } else {
+        this.carriedItem.setPosition(this.player.x, this.player.y);
+      }
       this.carriedItem.carried = false;
       this.carriedItem = null;
       SoundManager.playClick();
