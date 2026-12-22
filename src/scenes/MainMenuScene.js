@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { StorageManager } from '../utils/StorageManager.js';
 import { SoundManager } from '../utils/SoundManager.js';
+import { createUIButton } from '../utils/UIButton.js';
 import { LEVELS, TOTAL_LEVELS } from '../data/levels.js';
 
 export class MainMenuScene extends Phaser.Scene {
@@ -94,37 +95,28 @@ export class MainMenuScene extends Phaser.Scene {
       this._showSettings();
     });
 
-    this.add.text(width / 2, height - 42, 'Controls: WASD/Arrows Move • E Interact • SPACE Activate • C Cool • ESC Pause', {
-      fontSize: '13px',
+    this.add.text(width / 2, height - 42, 'Controls: WASD/Arrows Move • E Interact • SPACE Activate • C Cool • R Restart • M Mute • ESC Pause', {
+      fontSize: '12px',
       color: '#9ca3af',
     }).setOrigin(0.5);
+
+    this.input.keyboard.on('keydown-ESC', () => {
+      if (this.overlayContainer) {
+        SoundManager.playClick();
+        this._clearOverlay();
+      }
+    });
+
+    this.input.keyboard.on('keydown-ENTER', () => {
+      if (!this.overlayContainer) {
+        SoundManager.playActivate();
+        this.scene.start('GameScene', { levelId: unlocked });
+      }
+    });
   }
 
   _createButton(x, y, w, h, label, bgColor, onClick) {
-    const container = this.add.container(x, y);
-    const bg = this.add.graphics();
-    const draw = (hover) => {
-      bg.clear();
-      bg.fillStyle(hover ? Phaser.Display.Color.ValueToColor(bgColor).brighten(18).color : bgColor, 1);
-      bg.fillRoundedRect(-w / 2, -h / 2, w, h, 10);
-      bg.lineStyle(2, 0xd49b35, 1);
-      bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 10);
-    };
-    draw(false);
-
-    const text = this.add.text(0, 0, label, {
-      fontSize: '18px',
-      fontStyle: 'bold',
-      color: '#f8fafc',
-    }).setOrigin(0.5);
-
-    const hit = this.add.zone(0, 0, w, h).setInteractive({ useHandCursor: true });
-    hit.on('pointerover', () => draw(true));
-    hit.on('pointerout', () => draw(false));
-    hit.on('pointerdown', onClick);
-
-    container.add([bg, text, hit]);
-    return container;
+    return createUIButton(this, x, y, w, h, label, bgColor, onClick, { fontSize: '18px' });
   }
 
   _clearOverlay() {
