@@ -137,10 +137,27 @@ export class AlchemyFlask {
     const g = this.liquidGraphics;
     g.clear();
     const radius = 21;
-    const levelHeight = Math.max(8, radius * 2 * this.fillLevel);
-    const bottomY = 3 + 21; // relative to flask bulb center (y=46 in 86px sprite => +3 from center)
+    const clampedFill = Phaser.Math.Clamp(this.fillLevel, 0.12, 1);
+    const centerY = 3; // relative to flask bulb center (y=46 in 86px sprite => +3 from center)
+    const waterTopY = centerY + radius - radius * 2 * clampedFill;
+
+    // Draw horizontal liquid slices clipped inside the circular bulb
     g.fillStyle(this.hexColor, 0.85);
-    g.fillCircle(0, 3, Math.min(radius, levelHeight * 0.55));
+    const step = 2;
+    for (let y = Math.ceil(waterTopY); y <= centerY + radius; y += step) {
+      const dy = y - centerY;
+      if (Math.abs(dy) >= radius) continue;
+      const halfW = Math.sqrt(radius * radius - dy * dy);
+      g.fillRect(-halfW, y, halfW * 2, step + 0.5);
+    }
+
+    // Subtle meniscus highlight near liquid surface
+    const surfaceDy = waterTopY - centerY;
+    if (Math.abs(surfaceDy) < radius - 2) {
+      const surfHalfW = Math.sqrt(radius * radius - surfaceDy * surfaceDy);
+      g.fillStyle(0xffffff, 0.35);
+      g.fillRect(-surfHalfW + 2, waterTopY, Math.max(0, surfHalfW * 2 - 4), 2);
+    }
   }
 
   _drawTempBar() {
