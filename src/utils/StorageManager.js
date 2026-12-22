@@ -1,3 +1,5 @@
+import { TOTAL_LEVELS } from '../data/levels.js';
+
 const STORAGE_KEY = 'foundry_smelting_halls_save_v1';
 
 const DEFAULT_SAVE = {
@@ -45,17 +47,28 @@ export class StorageManager {
 
   static recordLevelWin(levelId, score, stars) {
     const data = this.load();
-    if (levelId >= data.unlockedLevel && levelId < 20) {
+    if (levelId >= data.unlockedLevel && levelId < TOTAL_LEVELS) {
       data.unlockedLevel = levelId + 1;
     }
-    if (!data.scores[levelId] || score > data.scores[levelId]) {
+    const isNewBest = !data.scores[levelId] || score > data.scores[levelId];
+    if (isNewBest) {
       data.scores[levelId] = score;
     }
     if (!data.stars[levelId] || stars > data.stars[levelId]) {
       data.stars[levelId] = stars;
     }
     this.save(data);
-    return data;
+    return { data, isNewBest };
+  }
+
+  static getTotalStars() {
+    const data = this.load();
+    return Object.values(data.stars).reduce((sum, s) => sum + (Number(s) || 0), 0);
+  }
+
+  static getTotalScore() {
+    const data = this.load();
+    return Object.values(data.scores).reduce((sum, s) => sum + (Number(s) || 0), 0);
   }
 
   static getLevelStats(levelId) {
