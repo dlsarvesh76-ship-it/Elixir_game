@@ -10,6 +10,7 @@ export class CondenserMachine {
     this.laneRow = laneRow;
     this.onActivate = onActivate;
     this.cooldown = 0;
+    this.maxCooldown = 0.25;
     this.selected = false;
 
     const palette = ELEMENT_COLORS[color] || ELEMENT_COLORS.amber;
@@ -19,6 +20,7 @@ export class CondenserMachine {
     this.container.setDepth(20);
 
     this.selectionRing = scene.add.graphics();
+    this.cooldownRing = scene.add.graphics();
     this.baseSprite = scene.add.image(0, 0, 'condenser_base');
     this.coreGlow = scene.add.image(0, 4, 'particle_soft')
       .setTint(this.hexColor)
@@ -33,7 +35,7 @@ export class CondenserMachine {
       padding: { x: 4, y: 2 },
     }).setOrigin(0.5);
 
-    this.container.add([this.selectionRing, this.baseSprite, this.coreGlow, this.statusText]);
+    this.container.add([this.selectionRing, this.baseSprite, this.coreGlow, this.cooldownRing, this.statusText]);
 
     this.baseSprite.setInteractive({ useHandCursor: true });
     this.baseSprite.on('pointerdown', () => {
@@ -64,7 +66,7 @@ export class CondenserMachine {
   }
 
   triggerPulse(success) {
-    this.cooldown = 0.25;
+    this.cooldown = this.maxCooldown;
     this.scene.tweens.add({
       targets: this.container,
       scaleX: success ? 1.15 : 0.95,
@@ -83,6 +85,17 @@ export class CondenserMachine {
   update(dt, hasNearbyVapor) {
     if (this.cooldown > 0) {
       this.cooldown = Math.max(0, this.cooldown - dt);
+    }
+
+    this.cooldownRing.clear();
+    if (this.cooldown > 0) {
+      const pct = this.cooldown / this.maxCooldown;
+      const startAngle = Phaser.Math.DegToRad(-90);
+      const endAngle = startAngle + Phaser.Math.PI2 * pct;
+      this.cooldownRing.lineStyle(3, 0xffd147, 0.9);
+      this.cooldownRing.beginPath();
+      this.cooldownRing.arc(0, 4, 21, startAngle, endAngle, false);
+      this.cooldownRing.strokePath();
     }
 
     if (hasNearbyVapor) {
