@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { SoundManager } from '../utils/SoundManager.js';
+import { createUIButton } from '../utils/UIButton.js';
+import { TOTAL_LEVELS } from '../data/levels.js';
 
 export class LevelCompleteScene extends Phaser.Scene {
   constructor() {
@@ -13,6 +15,7 @@ export class LevelCompleteScene extends Phaser.Scene {
     this.timeLeft = data.timeLeft || 0;
     this.score = data.score || 0;
     this.stars = data.stars || 1;
+    this.isNewBest = Boolean(data.isNewBest);
   }
 
   create() {
@@ -34,7 +37,7 @@ export class LevelCompleteScene extends Phaser.Scene {
     panel.lineStyle(3, 0xd49b35, 1);
     panel.strokeRoundedRect(width / 2 - 250, height / 2 - 210, 500, 420, 18);
 
-    const isFinal = this.levelId >= 20;
+    const isFinal = this.levelId >= TOTAL_LEVELS;
     this.add.text(width / 2, height / 2 - 165, isFinal ? 'FOUNDRY MASTERED!' : `LEVEL ${this.levelId} COMPLETE!`, {
       fontSize: '28px',
       fontStyle: 'bold',
@@ -47,13 +50,21 @@ export class LevelCompleteScene extends Phaser.Scene {
       color: '#ffd147',
     }).setOrigin(0.5);
 
+    if (this.isNewBest) {
+      this.add.text(width / 2, height / 2 - 80, 'NEW BEST SCORE!', {
+        fontSize: '13px',
+        fontStyle: 'bold',
+        color: '#34d399',
+      }).setOrigin(0.5);
+    }
+
     const statsText = [
       `Elixirs Produced: ${this.elixirs} / ${this.target}`,
       `Time Remaining: ${Math.ceil(this.timeLeft)}s`,
       `Total Score: ${this.score}`,
     ].join('\n');
 
-    this.add.text(width / 2, height / 2 - 35, statsText, {
+    this.add.text(width / 2, height / 2 - 20, statsText, {
       fontSize: '18px',
       color: '#f3e5d0',
       align: 'center',
@@ -61,42 +72,36 @@ export class LevelCompleteScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     if (!isFinal) {
-      this._btn(width / 2, height / 2 + 65, 250, 48, `NEXT LEVEL (${this.levelId + 1})`, 0xd97706, () => {
+      createUIButton(this, width / 2, height / 2 + 65, 250, 48, `NEXT LEVEL (${this.levelId + 1})`, 0xd97706, () => {
+        SoundManager.playActivate();
+        this.scene.start('GameScene', { levelId: this.levelId + 1 });
+      });
+
+      this.input.keyboard.once('keydown-ENTER', () => {
         SoundManager.playActivate();
         this.scene.start('GameScene', { levelId: this.levelId + 1 });
       });
     } else {
-      this.add.text(width / 2, height / 2 + 55, 'You completed all 20 Smelting Halls!', {
+      this.add.text(width / 2, height / 2 + 55, `You completed all ${TOTAL_LEVELS} Smelting Halls!`, {
         fontSize: '16px',
         fontStyle: 'bold',
         color: '#34d399',
       }).setOrigin(0.5);
     }
 
-    this._btn(width / 2 - 115, height / 2 + 135, 200, 44, 'REPLAY LEVEL', 0x374151, () => {
+    createUIButton(this, width / 2 - 115, height / 2 + 135, 200, 44, 'REPLAY [R]', 0x374151, () => {
       SoundManager.playClick();
       this.scene.start('GameScene', { levelId: this.levelId });
     });
 
-    this._btn(width / 2 + 115, height / 2 + 135, 200, 44, 'MAIN MENU', 0x4b5563, () => {
+    createUIButton(this, width / 2 + 115, height / 2 + 135, 200, 44, 'MAIN MENU', 0x4b5563, () => {
       SoundManager.playClick();
       this.scene.start('MainMenuScene');
     });
-  }
 
-  _btn(x, y, w, h, label, color, cb) {
-    const g = this.add.graphics();
-    g.fillStyle(color, 1);
-    g.fillRoundedRect(x - w / 2, y - h / 2, w, h, 10);
-    g.lineStyle(2, 0xd49b35, 1);
-    g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 10);
-
-    this.add.text(x, y, label, {
-      fontSize: '16px',
-      fontStyle: 'bold',
-      color: '#ffffff',
-    }).setOrigin(0.5);
-
-    this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true }).on('pointerdown', cb);
+    this.input.keyboard.once('keydown-R', () => {
+      SoundManager.playClick();
+      this.scene.start('GameScene', { levelId: this.levelId });
+    });
   }
 }

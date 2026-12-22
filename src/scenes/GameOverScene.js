@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SoundManager } from '../utils/SoundManager.js';
+import { createUIButton } from '../utils/UIButton.js';
 
 export class GameOverScene extends Phaser.Scene {
   constructor() {
@@ -42,30 +43,19 @@ export class GameOverScene extends Phaser.Scene {
       color: '#e5e7eb',
     }).setOrigin(0.5);
 
-    this._btn(width / 2, height / 2 + 60, 240, 48, `RETRY LEVEL ${this.levelId}`, 0xd97706, () => {
+    const retry = () => {
       SoundManager.playActivate();
       this.scene.start('GameScene', { levelId: this.levelId });
-    });
+    };
 
-    this._btn(width / 2, height / 2 + 125, 240, 44, 'MAIN MENU', 0x4b5563, () => {
+    createUIButton(this, width / 2, height / 2 + 60, 240, 48, `RETRY LEVEL ${this.levelId} [R]`, 0xd97706, retry);
+
+    createUIButton(this, width / 2, height / 2 + 125, 240, 44, 'MAIN MENU', 0x4b5563, () => {
       SoundManager.playClick();
       this.scene.start('MainMenuScene');
     });
-  }
 
-  _btn(x, y, w, h, label, color, cb) {
-    const g = this.add.graphics();
-    g.fillStyle(color, 1);
-    g.fillRoundedRect(x - w / 2, y - h / 2, w, h, 10);
-    g.lineStyle(2, 0xd49b35, 1);
-    g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 10);
-
-    this.add.text(x, y, label, {
-      fontSize: '16px',
-      fontStyle: 'bold',
-      color: '#ffffff',
-    }).setOrigin(0.5);
-
-    this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true }).on('pointerdown', cb);
+    this.input.keyboard.once('keydown-R', retry);
+    this.input.keyboard.once('keydown-ENTER', retry);
   }
 }
