@@ -90,6 +90,12 @@ export class VaporItem {
     this.age += dt;
     const pulse = 1 + Math.sin(this.age * 6) * 0.08;
     this.glow.setScale(1.25 * pulse);
+
+    // Subtle floating bob for vapor orbs, grounded feel for liquid vials
+    const bobOffset = this.state === 'vapor' ? Math.sin(this.age * 4.5) * 3 : 0;
+    this.graphic.y = bobOffset;
+    this.label.y = bobOffset;
+    this.glow.y = bobOffset;
   }
 
   destroy() {
