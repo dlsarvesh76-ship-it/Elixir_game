@@ -49,7 +49,7 @@ export const LEVELS = [
     enableReversal: false,
     enableSlag: false,
     maxCrusts: 3,
-    colors: ['amber'],
+    colors: ['amber', 'azure'],
     tutorialTips: [
       'Flasks heat up as liquid arrives and from foundry heat.',
       'Watch the temperature bar! Above 75% triggers an alarm.',
@@ -265,7 +265,7 @@ export const LEVELS = [
     enableSlag: true,
     slagCoolRate: 8.5,
     maxCrusts: 3,
-    colors: ['amber', 'azure', 'emerald', 'crimson'],
+    colors: ['amber', 'azure', 'crimson'],
     lanes: [
       { row: 1, startCol: 1, endCol: 10, dir: 1, ventCol: 1, condenserCols: [5], flaskCol: 10, color: 'amber', reversible: true },
       { row: 3, startCol: 1, endCol: 10, dir: -1, ventCol: 10, condenserCols: [5], flaskCol: 1, color: 'azure', reversible: true },
@@ -406,7 +406,7 @@ export const LEVELS = [
     enableSlag: true,
     slagCoolRate: 10.0,
     maxCrusts: 3,
-    colors: ['amber', 'azure', 'crimson', 'emerald'],
+    colors: ['amber', 'azure', 'crimson'],
     lanes: [
       { row: 1, startCol: 1, endCol: 10, dir: 1, ventCol: 1, condenserCols: [4], flaskCol: 10, color: 'amber', reversible: true },
       { row: 3, startCol: 1, endCol: 10, dir: -1, ventCol: 10, condenserCols: [6], flaskCol: 1, color: 'azure', reversible: true },
@@ -551,7 +551,7 @@ export const LEVELS = [
     enableSlag: true,
     slagCoolRate: 12.0,
     maxCrusts: 2,
-    colors: ['amber', 'azure', 'emerald', 'crimson'],
+    colors: ['amber', 'crimson', 'emerald'],
     lanes: [
       { row: 1, startCol: 1, endCol: 10, dir: 1, ventCol: 1, condenserCols: [5], flaskCol: 10, color: 'amber', reversible: true },
       { row: 3, startCol: 1, endCol: 10, dir: -1, ventCol: 10, condenserCols: [5], flaskCol: 1, color: 'crimson', reversible: true },
@@ -567,6 +567,8 @@ export const LEVELS = [
     ],
   },
 ];
+
+export const TOTAL_LEVELS = LEVELS.length;
 
 export function getLevelConfig(levelId) {
   return LEVELS.find((l) => l.id === levelId) || LEVELS[0];
