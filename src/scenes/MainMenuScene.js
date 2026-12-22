@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { StorageManager } from '../utils/StorageManager.js';
 import { SoundManager } from '../utils/SoundManager.js';
-import { LEVELS } from '../data/levels.js';
+import { LEVELS, TOTAL_LEVELS } from '../data/levels.js';
 
 export class MainMenuScene extends Phaser.Scene {
   constructor() {
@@ -63,6 +63,15 @@ export class MainMenuScene extends Phaser.Scene {
     this.add.image(width / 2 + 255, 120, 'flask_shell').setScale(0.9);
 
     const unlocked = StorageManager.getUnlockedLevel();
+    const totalStars = StorageManager.getTotalStars();
+    const maxStars = TOTAL_LEVELS * 3;
+    const totalScore = StorageManager.getTotalScore();
+
+    this.add.text(width / 2, 200, `★ ${totalStars} / ${maxStars} Stars   •   Total Score: ${totalScore}`, {
+      fontSize: '14px',
+      fontStyle: 'bold',
+      color: '#ffd147',
+    }).setOrigin(0.5);
 
     // Main Menu Buttons
     this._createButton(width / 2, 248, 280, 54, `PLAY (LEVEL ${unlocked})`, 0xd97706, () => {
@@ -175,11 +184,18 @@ export class MainMenuScene extends Phaser.Scene {
       c.add(numTxt);
 
       const starsStr = stats.stars > 0 ? '★'.repeat(stats.stars) + '☆'.repeat(3 - stats.stars) : '☆☆☆';
-      const starTxt = this.add.text(bx, by + 14, starsStr, {
+      const starTxt = this.add.text(bx, by + 10, starsStr, {
         fontSize: '12px',
         color: stats.stars > 0 ? '#ffd147' : '#4b5563',
       }).setOrigin(0.5);
       c.add(starTxt);
+
+      if (stats.bestScore > 0) {
+        c.add(this.add.text(bx, by + 24, `${stats.bestScore} pts`, {
+          fontSize: '9px',
+          color: '#94a3b8',
+        }).setOrigin(0.5));
+      }
 
       if (stats.unlocked) {
         const hit = this.add.zone(bx, by, 96, 60).setInteractive({ useHandCursor: true });
